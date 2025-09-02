@@ -1,0 +1,19 @@
+﻿{
+  "QA": {
+    "resetPassword": {
+      "username": "testqa@test.com",
+      "password": "testqa123"
+    },
+    "Registered_User": ["Reg_Test_QA", "Reg_Test_QA"],
+    "Default_Users": ["Test_QA", "Hashim_QA"]
+  },
+
+  "UAT": {
+    "resetPassword": {
+      "username": "testuat@test.com",
+      "password": "testuat123"
+    },
+    "Default_Users": ["Test_UAT", "Hashim_UAT"],
+    "Registered_User": ["Reg_Test_UAT", "Reg_Test_UAT"]
+  }
+}

@@ -1,0 +1,59 @@
+trigger:
+  - main
+
+parameters:
+  - name: Environment
+    displayName: Test Environment
+    type: string
+    default: "QA"
+  - name: Category
+    displayName: Test Category
+    type: string
+    default: "Smoke"
+
+pool:
+  vmImage: "windows-latest"
+
+jobs:
+  - job: Test
+    displayName: "Run Automation Tests"
+    steps:
+      - task: UseDotNet@2
+        displayName: "Install .NET SDK"
+        inputs:
+          packageType: "sdk"
+          version: "8.x"
+
+      - script: |
+          dotnet --version
+          dotnet restore
+        displayName: "Restore NuGet packages"
+
+      - script: |
+          dotnet clean
+          dotnet build --no-restore
+        displayName: "Clean and Build Solution"
+
+      - script: |
+          pwsh AutomationFramework/bin/Debug/net8.0/playwright.ps1 install chromium
+        displayName: "Install Playwright Browsers (Chromium)"
+
+      - powershell: |
+          echo "Y" | choco install allure.commandline -y
+        displayName: "Install Allure CLI"
+
+      - powershell: |
+          rmdir /s .\bin\Debug\net8.0\allure-results
+          dotnet test --filter "Category=${{ parameters.Category }}"
+        displayName: "Run Tests with Parameters"
+
+      - powershell: |
+          allure generate --single-file AutomationFramework/bin/Debug/net8.0/allure-results -o AutomationFramework/TestReport --clean
+        displayName: "Generate Allure HTML Report"
+
+      - task: PublishBuildArtifacts@1
+        displayName: "Publish Allure HTML Report"
+        inputs:
+          PathtoPublish: "AutomationFramework/TestReport"
+          ArtifactName: "AllureReport"
+          publishLocation: "Container"
